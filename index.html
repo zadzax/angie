@@ -1,0 +1,154 @@
+
+
+1387
+      ["Ngozi Eze", pick(TOP_COMMENTS), [["Aisha Bello", pick(REPLIES)], ["Segun Ogunleye", pick(REPLIES)]]],
+1388
+    ];
+1389
+    seed.slice().reverse().forEach(([name, text, replies])=>{
+1390
+      const id = appendTopLevel(name, text, maybeCommentImagePath());
+1391
+      const entry = commentStore.find(c=>c.id===id);
+1392
+      replies.forEach(([rn, rt])=> appendReply(entry.repliesEl, rn, rt));
+1393
+    });
+1394
+    scrollToTop();
+1395
+  }
+1396
+ 
+1397
+  function simulateOne(){
+1398
+    const asReply = commentStore.length > 0 && Math.random() < 0.35;
+1399
+    const name = pick(NAMES);
+1400
+ 
+1401
+    const typingRow = showTyping(name);
+1402
+    const delay = 900 + Math.random()*1400;
+1403
+ 
+1404
+    setTimeout(()=>{
+1405
+      hideTyping(typingRow);
+1406
+ 
+1407
+      if(asReply){
+1408
+        const topThree = commentStore.slice(0, Math.min(3, commentStore.length));
+1409
+        const target = pick(topThree);
+1410
+        appendReply(target.repliesEl, name, pick(REPLIES));
+1411
+        maybeChainReplies(target);
+1412
+      } else {
+1413
+        const text = pick(TOP_COMMENTS);
+1414
+        const id = appendTopLevel(name, text, maybeCommentImagePath());
+1415
+        const entry = commentStore.find(c=>c.id===id);
+1416
+        if(Math.random() < 0.45){
+1417
+          maybeChainReplies(entry);
+1418
+        }
+1419
+      }
+1420
+    }, delay);
+1421
+  }
+1422
+ 
+1423
+  function maybeChainReplies(entry){
+1424
+    const n = 1 + Math.floor(Math.random()*3); // 1-3 replies
+1425
+    let i = 0;
+1426
+    function next(){
+1427
+      if(i>=n) return;
+1428
+      i++;
+1429
+      const name = pick(NAMES);
+1430
+      const trow = showTyping(name);
+1431
+      const d = 800 + Math.random()*1200;
+1432
+      setTimeout(()=>{
+1433
+        hideTyping(trow);
+1434
+        appendReply(entry.repliesEl, name, pick(REPLIES));
+1435
+        setTimeout(next, 600 + Math.random()*900);
+1436
+      }, d);
+1437
+    }
+1438
+    setTimeout(next, 400);
+1439
+  }
+1440
+ 
+1441
+  // ---------- post-level like / comment / share bar ----------
+1442
+  const likeTotalEl = document.getElementById('flcLikeTotal');
+1443
+  const shareCountEl = document.getElementById('flcShareCount');
+1444
+  const postLikeBtn = document.getElementById('flcPostLikeBtn');
+1445
+  const postCommentBtn = document.getElementById('flcPostCommentBtn');
+1446
+  const postShareBtn = document.getElementById('flcPostShareBtn');
+1447
+ 
+1448
+  let likeTotal = 341;
+1449
+  let shareTotal = 18;
+1450
+  let postLiked = false;
+1451
+ 
+1452
+  function renderLikeTotal(){ likeTotalEl.textContent = likeTotal.toLocaleString(); }
+1453
+  function renderShareTotal(){ shareCountEl.textContent = `${shareTotal.toLocaleString()} shares`; }
+1454
+  renderLikeTotal();
+1455
+  renderShareTotal();
+1456
+ 
+1457
+  postLikeBtn.addEventListener('click', ()=>{
+1458
+    postLiked = !postLiked;
+1459
+    likeTotal += postLiked ? 1 : -1;
+1460
+    postLikeBtn.style.color = postLiked ? '#1B74E4' : '#65676B';
+1461
+    renderLikeTotal();
+1462
+  });
